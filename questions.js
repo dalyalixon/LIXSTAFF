@@ -22,6 +22,25 @@ const METIER_QUESTIONS = {
     "Soin apporté aux équipements et matériels confiés"
   ],
 
+  "Chauffeur": [
+    "Vérification des documents de bord",
+    "Vérification générale du camion et de la grue",
+    "Organisation du chargement et déchargement du véhicule en tenant compte des règles de sécurité",
+    "Respect des règles de sécurité routière",
+    "Distribuer les matériaux aux emplacements prévus avec précision",
+    "Qualité du travail",
+    "Application et respect des consignes de sécurité (port des EPI & EPC)",
+    "Application des prescriptions environnementales",
+    "Précision lors des manœuvres exécutées avec la grue",
+    "Sang-froid et calme",
+    "Capacité d’intégration dans l’équipe et sur chantier",
+    "Soin apporté aux équipements et matériels confiés",
+    "Respect des délais",
+    "Ponctualité",
+    "Prise d’initiatives",
+    "Sens des responsabilités"
+  ],
+
   "Coffreur/Ferrailleur": [
     "Sécurisation de son poste de travail",
     "Préparation du travail",
