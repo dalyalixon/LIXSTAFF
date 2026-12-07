@@ -142,3 +142,15 @@ export function updateList(file, change, message) {
   queue = p.catch(() => {});
   return p;
 }
+
+/** Diagnostic : vérifie que la clé GitHub permet de lire le dépôt. */
+export async function checkStorage() {
+  if (STORE_MODE === 'local') return { mode: 'local', ok: false, error: 'GITHUB_TOKEN absent' };
+  try {
+    cache.clear();
+    await readList('workers-extra.json');
+    return { mode: 'github', repo: REPO, branch: BRANCH, ok: true };
+  } catch (e) {
+    return { mode: 'github', repo: REPO, branch: BRANCH, ok: false, error: String(e.message).slice(0, 300) };
+  }
+}

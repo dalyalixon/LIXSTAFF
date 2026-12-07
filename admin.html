@@ -6,6 +6,7 @@
   <title>LixStaff – Admin</title>
   <link rel="stylesheet" href="style.css" />
   <script src="ouvriers.js"></script>
+  <script src="questions.js"></script>
   <style>
     .hidden { display: none !important; }
     #msgOk  { color: #16a34a; font-weight: bold; margin-top: 12px; }
@@ -62,6 +63,7 @@
           <select id="wFonction" required>
             <option value="">-- Choisir --</option>
             <option value="Ouvrier Polyvalent">Ouvrier Polyvalent</option>
+            <option value="Chauffeur">Chauffeur</option>
             <option value="Coffreur/Ferrailleur">Coffreur/Ferrailleur</option>
             <option value="Électricien">Électricien</option>
             <option value="Grutier">Grutier</option>
@@ -92,6 +94,12 @@
   </div>
 
   <script>
+    // Liste des fonctions = métiers de questions.js (un nouveau métier y apparaît automatiquement)
+    if (typeof METIER_QUESTIONS !== 'undefined') {
+      const sel = document.getElementById('wFonction');
+      sel.querySelectorAll('option:not(:first-child)').forEach(o => o.remove());
+      Object.keys(METIER_QUESTIONS).forEach(m => sel.add(new Option(m, m)));
+    }
     const SESSION_KEY = 'lixstaff_admin';
     let session = null, tousOuvriers = [], deletedMatricules = [], onglet = 'actifs';
 

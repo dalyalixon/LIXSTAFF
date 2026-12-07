@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 import sendEvalHandler from './api/send-eval.mjs';
 import { addWorkerHandler, deleteWorkerHandler, hideWorkerHandler, restoreWorkerHandler,
          listHandler, WORKERS_FILE, DELETED_FILE } from './api/add-worker.mjs';
-import { STORE_MODE } from './api/worker-store.mjs';
+import { STORE_MODE, checkStorage } from './api/worker-store.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,6 +23,8 @@ app.get('/workers-deleted.json', (req, res) => listHandler(DELETED_FILE, res));
 app.use(express.static(__dirname));
 
 app.get('/health', (req, res) => res.json({ ok: true }));
+// Diagnostic du stockage des ouvriers (ne renvoie jamais la clé)
+app.get('/api/storage-check', async (req, res) => res.json(await checkStorage()));
 app.post('/api/send-eval',     (req, res) => sendEvalHandler(req, res));
 app.post('/api/add-worker',    (req, res) => addWorkerHandler(req, res));
 app.post('/api/delete-worker', (req, res) => deleteWorkerHandler(req, res));
