@@ -159,10 +159,23 @@
 
     async function chargerListe() {
       let base = Array.isArray(window.OUVRIERS) ? [...window.OUVRIERS] : [];
-      try { const r = await fetch('/workers-extra.json', { cache: 'no-store' }); if (r.ok) { const e = await r.json(); if (Array.isArray(e)) base = [...base, ...e]; } } catch (_) {}
-      try { const r = await fetch('/workers-deleted.json', { cache: 'no-store' }); if (r.ok) deletedMatricules = await r.json(); } catch (_) { deletedMatricules = []; }
+      const extra = await lireListe('/workers-extra.json');
+      const del   = await lireListe('/workers-deleted.json');
+      if (extra) base = [...base, ...extra];
+      deletedMatricules = del || [];
       tousOuvriers = base;
       filtrerListe();
+      if (extra === null || del === null)
+        alert("⚠️ Impossible de lire les ouvriers ajoutés/supprimés (serveur indisponible). Rechargez la page dans quelques instants avant de modifier quoi que ce soit.");
+    }
+
+    // Lit une liste JSON du serveur ; null si elle reste inaccessible après plusieurs essais.
+    async function lireListe(url, essais = 4) {
+      for (let i = 0; i < essais; i++) {
+        try { const r = await fetch(url, { cache: 'no-store' }); if (r.ok) { const d = await r.json(); return Array.isArray(d) ? d : []; } } catch (_) {}
+        await new Promise(ok => setTimeout(ok, 1500 * (i + 1)));
+      }
+      return null;
     }
 
     function filtrerListe() {

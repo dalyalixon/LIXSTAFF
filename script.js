@@ -49,15 +49,27 @@ async function chargerOuvriers() {
       ];
     }
   }
-  try {
-    const extra = await fetch("/workers-extra.json", { cache: "no-store" });
-    if (extra.ok) { const d = await extra.json(); if (Array.isArray(d) && d.length) OUVRIERS = [...OUVRIERS, ...d]; }
-  } catch (_) {}
-  try {
-    const del = await fetch("/workers-deleted.json", { cache: "no-store" });
-    if (del.ok) { const d = await del.json(); if (Array.isArray(d) && d.length) OUVRIERS = OUVRIERS.filter(o => !d.includes(String(o.matricule))); }
-  } catch (_) {}
+  // Ouvriers ajoutés / masqués depuis la page admin (réessaie si le serveur se réveille)
+  const extra = await chargerListeServeur("/workers-extra.json");
+  const del   = await chargerListeServeur("/workers-deleted.json");
+  if (extra === null || del === null) {
+    alert("⚠️ La liste des ouvriers n'a pas pu être mise à jour (serveur indisponible). Rechargez la page dans quelques instants.");
+  }
+  if (extra && extra.length) OUVRIERS = [...OUVRIERS, ...extra];
+  if (del && del.length) OUVRIERS = OUVRIERS.filter(o => !del.includes(String(o.matricule)));
   remplirSelectOuvriers(OUVRIERS);
+}
+
+// Lit une liste JSON du serveur ; null si elle reste inaccessible après plusieurs essais.
+async function chargerListeServeur(url, essais = 4) {
+  for (let i = 0; i < essais; i++) {
+    try {
+      const r = await fetch(url, { cache: "no-store" });
+      if (r.ok) { const d = await r.json(); return Array.isArray(d) ? d : []; }
+    } catch (_) {}
+    await new Promise(ok => setTimeout(ok, 1500 * (i + 1)));
+  }
+  return null;
 }
 
 function remplirSelectOuvriers(list) {
